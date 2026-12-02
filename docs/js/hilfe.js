@@ -9,8 +9,8 @@ export const STEPS = [
     text: 'Für uns sechs auf der Insel: wer wann was sehen will, wo wir uns treffen und was wichtig ist. Alles <strong>auch ohne Netz</strong> – auf dem Festival ist das Netz oft überlastet.',
   },
   {
-    id: 'lineup', stand: '0.3.0', icon: '🎤', title: 'Line-up markieren',
-    text: 'Im Reiter <strong>Line-up</strong> markierst du jeden Act mit <strong>Muss</strong>, <strong>Gern</strong> oder <strong>Egal</strong>. Tippst du auf einen Act, kommt sein <strong>Steckbrief</strong>: Musikrichtung, wie sie live sind (🔥 = Live-Tipp) und Songs zum Reinhören. Unter <strong>Gemeinsam</strong> siehst du, wen die meisten von uns sehen wollen.',
+    id: 'lineup', stand: '0.8.0', icon: '🎤', title: 'Line-up markieren',
+    text: 'Im Reiter <strong>Line-up</strong> markierst du jeden Act mit <strong>Muss</strong>, <strong>Gern</strong> oder <strong>Egal</strong>. Tippst du auf einen Act, kommt sein <strong>Steckbrief</strong>: Musikrichtung, wie sie live sind (🔥 = Live-Tipp) und Songs zum Reinhören. Unter <strong>Gemeinsam</strong> siehst du, wen die meisten von uns sehen wollen. Kommen neue Acts dazu, stehen sie mit <strong>✨ Neu</strong> ganz oben – bis du sie markierst.',
   },
   {
     id: 'infos', stand: '0.4.0', icon: 'ℹ️', title: 'Infos ohne Netz',
@@ -40,6 +40,13 @@ export const STEPS = [
 
 // Neueste zuerst. Nur sichtbare Neuerungen, keine Reparaturen.
 export const NEWS = [
+  {
+    v: '0.8.0', karte: 'lineup', title: 'Neue Acts auf einen Blick',
+    items: [
+      'Kommen neue Acts ins Line-up, siehst du sie mit <strong>✨ Neu</strong> ganz oben – und auf der Startseite steht, wie viele es sind.',
+      'Mit dem Knopf <strong>✨ neu</strong> im Line-up siehst du nur diese. Sobald du Muss, Gern oder Egal tippst, verschwindet das „Neu".',
+    ],
+  },
   {
     v: '0.7.0', karte: 'docs', title: 'Tickets in der App',
     items: [

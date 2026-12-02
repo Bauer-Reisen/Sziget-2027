@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS acts (
   deleted    INTEGER NOT NULL DEFAULT 0,
   created_by TEXT,
   updated_by TEXT,
-  updated    INTEGER NOT NULL DEFAULT 0  -- Zeitstempel (ms)
+  updated    INTEGER NOT NULL DEFAULT 0, -- Zeitstempel (ms)
+  created    INTEGER NOT NULL DEFAULT 0  -- wann der Act dazukam (für „Neu")
 );
 
 -- Markierungen: je Person und Act genau eine (muss / gern / egal). Gehört nur dieser Person → keine Konflikte.

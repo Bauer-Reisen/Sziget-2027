@@ -78,8 +78,8 @@ export default {
       // ---------- Line-up: alles auf einmal (klein: ~100 Acts × 6 Personen) ----------
       if (path === '/api/lineup' && method === 'GET') {
         return reply(200, {
-          acts: await all('SELECT id, name, day, stage, start, end_time AS "end", created_by AS by, updated FROM acts WHERE deleted = 0 ORDER BY name COLLATE NOCASE'),
-          marks: await all('SELECT person_id AS person, act_id AS act, level FROM marks'),
+          acts: await all('SELECT id, name, day, stage, start, end_time AS "end", created_by AS by, updated, created FROM acts WHERE deleted = 0 ORDER BY name COLLATE NOCASE'),
+          marks: await all('SELECT person_id AS person, act_id AS act, level, updated FROM marks'),
           settings: Object.fromEntries((await all('SELECT key, value FROM settings')).map((r) => [r.key, r.value])),
           meets: await all('SELECT day, place, time, updated_by AS by, updated FROM meets'),
           now: Date.now(),
@@ -115,8 +115,8 @@ export default {
         if (!/^[\w-]{4,60}$/.test(id) || !name) return reply(400, { error: 'Bitte einen Namen eingeben.' });
         const n = (await db.prepare('SELECT COUNT(*) AS n FROM acts').first()).n;
         if (n >= MAX_ACTS) return reply(400, { error: 'Das Line-up ist voll.' });
-        await run(`INSERT INTO acts (id, name, day, created_by, updated_by, updated) VALUES (?, ?, ?, ?, ?, ?)
-                   ON CONFLICT(id) DO UPDATE SET deleted = 0`, id, name, day(body.day), me.id, me.id, Date.now());
+        await run(`INSERT INTO acts (id, name, day, created_by, updated_by, updated, created) VALUES (?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(id) DO UPDATE SET deleted = 0`, id, name, day(body.day), me.id, me.id, Date.now(), Date.now());
         return reply(200, { ok: true });
       }
 

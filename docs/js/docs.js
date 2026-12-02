@@ -1,10 +1,10 @@
 // Tickets & Dokumente: PDFs oder Fotos hochladen, jede Person sieht ihre eigenen und die ihres Paars.
 // Damit es am Einlass ohne Netz klappt: Seiten werden beim Hochladen zu Bildern (gut scannbar)
 // und liegen danach im Handy-Speicher (Cache „docs-insel").
-import { esc, dialog, toast } from './ui.js?v=0.7.0';
-import { ctx, me } from './ctx.js?v=0.7.0';
-import { store } from './store.js?v=0.7.0';
-import { callRaw, call, newId, ApiError } from './api.js?v=0.7.0';
+import { esc, dialog, toast } from './ui.js?v=0.8.0';
+import { ctx, me } from './ctx.js?v=0.8.0';
+import { store } from './store.js?v=0.8.0';
+import { callRaw, call, newId, ApiError } from './api.js?v=0.8.0';
 
 const CACHE = 'docs-insel';
 const MAX_PAGES = 6;

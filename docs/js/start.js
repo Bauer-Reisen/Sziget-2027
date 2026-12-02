@@ -1,10 +1,11 @@
 // Startseite: Countdown, Offline-Zustand, Home-Bildschirm-Hinweis, was als Nächstes kommt.
-import { esc } from './ui.js?v=0.7.0';
-import { me, festivalStatus, fmtDate } from './ctx.js?v=0.7.0';
-import { FESTIVAL } from './config.js?v=0.7.0';
-import { installBanner, wireInstall } from './install.js?v=0.7.0';
-import { offlineState, online } from './offline.js?v=0.7.0';
-import { lineup, onChange } from './sync.js?v=0.7.0';
+import { esc } from './ui.js?v=0.8.0';
+import { me, festivalStatus, fmtDate } from './ctx.js?v=0.8.0';
+import { FESTIVAL } from './config.js?v=0.8.0';
+import { installBanner, wireInstall } from './install.js?v=0.8.0';
+import { offlineState, online } from './offline.js?v=0.8.0';
+import { lineup, onChange } from './sync.js?v=0.8.0';
+import { newForMe } from './lineup.js?v=0.8.0';
 
 function countdown() {
   const s = festivalStatus();
@@ -38,6 +39,7 @@ function lineupCard() {
   const lu = lineup();
   const meId = me()?.id;
   const mine = lu.marks.filter((m) => m.person === meId).length;
+  const nNew = newForMe(lu).size;
   const counts = new Map();
   for (const m of lu.marks) if (m.level !== 'egal') counts.set(m.act, (counts.get(m.act) || 0) + 1);
   const top = [...counts.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3)
@@ -45,6 +47,7 @@ function lineupCard() {
   return `
     <a class="card card-link" href="#/lineup" id="lu-card">
       <h3>Line-up →</h3>
+      ${nNew ? `<p class="lu-new">✨ ${nNew} neue${nNew > 1 ? '' : 'r'} Act${nNew > 1 ? 's' : ''} seit deiner Auswahl</p>` : ''}
       <p>${mine ? `Du hast ${mine} von ${lu.acts.length} Acts markiert.` : `${lu.acts.length} Acts warten auf deine Markierung.`}</p>
       ${top.length ? `<p class="hint">Gemeinsam vorne: ${top.join(', ')}</p>` : ''}
     </a>`;

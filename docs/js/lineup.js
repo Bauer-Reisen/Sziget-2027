@@ -1,11 +1,11 @@
 // Line-up: Acts eintragen, jede Person markiert Muss / Gern / Egal, alle sehen die Markierungen der Gruppe.
 // Geht auch ohne Netz (Warteschlange in sync.js).
-import { esc, dialog, toast } from './ui.js?v=0.7.0';
-import { ctx, me, fmtDate } from './ctx.js?v=0.7.0';
-import { store } from './store.js?v=0.7.0';
-import { FESTIVAL_DAYS, LINEUP_STAND } from './config.js?v=0.7.0';
-import { ACT_INFO, INFO_STAND, LIVE_LABEL, spotifyArtist, spotifySearch, spotifyEmbed } from './actinfo.js?v=0.7.0';
-import { lineup, setMark, addAct, editAct, deleteAct, onChange, pending, lastSync, flush, refresh } from './sync.js?v=0.7.0';
+import { esc, dialog, toast } from './ui.js?v=0.8.0';
+import { ctx, me, fmtDate } from './ctx.js?v=0.8.0';
+import { store } from './store.js?v=0.8.0';
+import { FESTIVAL_DAYS, LINEUP_STAND } from './config.js?v=0.8.0';
+import { ACT_INFO, INFO_STAND, LIVE_LABEL, spotifyArtist, spotifySearch, spotifyEmbed } from './actinfo.js?v=0.8.0';
+import { lineup, setMark, addAct, editAct, deleteAct, onChange, pending, lastSync, flush, refresh } from './sync.js?v=0.8.0';
 
 const LEVELS = [
   ['muss', 'Muss'],
@@ -22,6 +22,7 @@ const order = () => (ctx.people?.persons || []).map((p) => p.id);
 let mode = store.get('lineupMode') || 'alle'; // alle | gruppe | meine
 let query = '';
 let liveOnly = store.get('lineupLive') === '1';
+let newOnly = false;
 let unsub = null;
 
 export function renderLineup(view) {
@@ -37,7 +38,10 @@ export function renderLineup(view) {
         <button type="button" data-mode="gruppe">Gemeinsam</button>
         <button type="button" data-mode="meine">Meine</button>
       </div>
-      <button type="button" class="chip" data-act="live">🔥 Nur Live-Tipps</button>
+      <div class="chips">
+        <button type="button" class="chip" data-act="neu" hidden></button>
+        <button type="button" class="chip" data-act="live">🔥 Nur Live-Tipps</button>
+      </div>
       <div class="search">
         <input type="search" id="lu-q" placeholder="Act suchen …" autocomplete="off" enterkeyhint="search" value="${esc(query)}">
       </div>
@@ -54,6 +58,7 @@ export function renderLineup(view) {
   view.querySelector('#lu-q').addEventListener('input', (e) => { query = e.target.value; paintList(view); });
   view.querySelector('[data-act=add]').addEventListener('click', () => addDialog(view));
   view.querySelector('[data-act=help]').addEventListener('click', () => explain(true));
+  view.querySelector('[data-act=neu]').addEventListener('click', () => { newOnly = !newOnly; paint(view); });
   view.querySelector('[data-act=live]').addEventListener('click', () => {
     liveOnly = !liveOnly;
     store.set('lineupLive', liveOnly ? '1' : '');
@@ -79,12 +84,29 @@ export function renderLineup(view) {
   explain(false);
 }
 
+// „Neu" = kam dazu, nachdem du angefangen hast zu markieren, und du hast es noch nicht markiert.
+// Verschwindet, sobald du Muss, Gern oder Egal tippst. Wer noch nichts markiert hat, sieht kein „Neu".
+export function newForMe(lu = lineup()) {
+  const meId = me()?.id;
+  const mine = lu.marks.filter((m) => m.person === meId);
+  if (!mine.length) return new Set();
+  const since = Math.min(...mine.map((m) => m.updated || Date.now()));
+  const marked = new Set(mine.map((m) => m.act));
+  return new Set(lu.acts.filter((a) => (a.created || 0) > since && !marked.has(a.id) && a.by !== meId).map((a) => a.id));
+}
+
 const myLevel = (lu, act) => lu.marks.find((m) => m.person === me()?.id && m.act === act)?.level || '';
 
 function paint(view) {
   view.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   view.querySelector('[data-act=live]').setAttribute('aria-pressed', String(liveOnly));
   const lu = lineup();
+  const nNew = newForMe(lu).size;
+  if (!nNew) newOnly = false;
+  const neuBtn = view.querySelector('[data-act=neu]');
+  neuBtn.hidden = !nNew;
+  neuBtn.textContent = `✨ ${nNew} neu`;
+  neuBtn.setAttribute('aria-pressed', String(newOnly));
   const t = lastSync();
   view.querySelector('#lu-stand').textContent = `${LINEUP_STAND} · ${lu.acts.length} Acts${t ? ` · abgeglichen ${new Date(t).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''}`;
   const n = pending();
@@ -106,10 +128,12 @@ function paintList(view, lu = lineup()) {
     if (!byAct.has(m.act)) byAct.set(m.act, []);
     byAct.get(m.act).push(m);
   }
-  let acts = lu.acts.filter((a) => (!q || norm(a.name).includes(q) || norm(ACT_INFO[a.id]?.genre || '').includes(q))
+  const fresh = newForMe(lu);
+  let acts = lu.acts.filter((a) => (!newOnly || fresh.has(a.id)) && (!q || norm(a.name).includes(q) || norm(ACT_INFO[a.id]?.genre || '').includes(q))
     && (!liveOnly || ACT_INFO[a.id]?.live === 3));
   const score = (a) => (byAct.get(a.id) || []).reduce((s, m) => s + (m.level === 'muss' ? 2 : m.level === 'gern' ? 1 : 0), 0);
 
+  if (mode === 'alle' && fresh.size) acts = [...acts.filter((a) => fresh.has(a.id)), ...acts.filter((a) => !fresh.has(a.id))];
   if (mode === 'meine') acts = acts.filter((a) => ['muss', 'gern'].includes(myLevel(lu, a.id)))
     .sort((a, b) => (myLevel(lu, a.id) === 'muss' ? 0 : 1) - (myLevel(lu, b.id) === 'muss' ? 0 : 1) || a.name.localeCompare(b.name, 'de'));
   if (mode === 'gruppe') acts = acts.filter((a) => score(a) > 0).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name, 'de'));
@@ -143,7 +167,7 @@ function paintList(view, lu = lineup()) {
           <button type="button" class="act-main" data-detail="${esc(a.id)}" aria-label="${esc(a.name)}: Infos und Reinhören">
             ${info?.img ? `<img class="act-img" src="${esc(info.img)}" alt="" width="52" height="52" crossorigin="anonymous" referrerpolicy="no-referrer">` : `<span class="act-img act-img-none" aria-hidden="true">${esc(a.name.slice(0, 1))}</span>`}
             <span class="act-text">
-              <span class="act-name">${esc(a.name)}</span>
+              <span class="act-name">${esc(a.name)}${fresh.has(a.id) ? ' <span class="act-new">Neu</span>' : ''}</span>
               <span class="act-genre">${info?.live === 3 ? '<span class="act-live">🔥 Live-Tipp</span> ' : ''}${esc(info?.genre || 'Antippen für mehr')}</span>
             </span>
           </button>

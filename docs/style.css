@@ -289,3 +289,9 @@ body.has-tabs .toast { bottom: calc(env(safe-area-inset-bottom) + 84px); }
 .dc-pages { display: flex; flex-direction: column; gap: 8px; }
 .dc-page { width: 100%; height: auto; border-radius: 8px; background: #fff; }
 .dlg input[type=file] { width: 100%; margin-bottom: 12px; color: var(--ink-soft); }
+
+/* Neu im Line-up */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips .chip { margin-bottom: 10px; }
+.act-new { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--sun); color: #1b1030; font: 700 .7rem var(--f-text); vertical-align: middle; text-transform: uppercase; letter-spacing: .04em; }
+.lu-new { color: var(--sun); font-weight: 700; margin: 2px 0 4px; }
