@@ -3,7 +3,7 @@
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Dialog mit Knöpfen. Liefert { value, fields } des gedrückten Knopfs (oder null).
-export function dialog({ title, body = '', buttons = [{ label: 'OK', value: true, primary: true }], validate }) {
+export function dialog({ title, body = '', buttons = [{ label: 'OK', value: true, primary: true }], validate, onOpen }) {
   return new Promise((resolve) => {
     const d = document.createElement('dialog');
     d.className = 'dlg';
@@ -41,6 +41,7 @@ export function dialog({ title, body = '', buttons = [{ label: 'OK', value: true
     d.querySelectorAll('.dlg-buttons button[type="button"]').forEach((b) => b.addEventListener('click', () => finish(buttons[b.value])));
     d.addEventListener('cancel', (e) => { e.preventDefault(); finish(null); });
     d.showModal();
+    onOpen?.(d); // z. B. Felder verknüpfen
   });
 }
 

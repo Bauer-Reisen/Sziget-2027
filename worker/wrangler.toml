@@ -22,3 +22,8 @@ namespace_id = "2027"
 binding = "DB"
 database_name = "sziget"
 database_id = "b061629c-0bc9-4056-ad9f-d6ea05d60b2f"
+
+# Tickets und Dokumente (Dateien selbst; die Liste dazu liegt in D1, Tabelle docs)
+[[kv_namespaces]]
+binding = "DOCS"
+id = "0782e1bb3a8944d3ba6f0ef38eda6177"

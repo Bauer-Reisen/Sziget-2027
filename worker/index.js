@@ -70,6 +70,9 @@ export default {
       const me = await db.prepare('SELECT id, name FROM persons WHERE id = ?').bind(request.headers.get('X-Person') || '').first();
       if (!me) return reply(400, { error: 'Bitte zuerst deinen Namen wählen.' });
       const run = (sql, ...args) => db.prepare(sql).bind(...args).run();
+      // ---------- Tickets und Dokumente (vor dem JSON-Lesen, weil Dateien roh kommen) ----------
+      if (path.startsWith('/api/docs')) return docsApi({ request, env, db, all, run, me, path, method, reply, cors });
+
       const body = method === 'GET' ? {} : await request.json().catch(() => ({}));
 
       // ---------- Line-up: alles auf einmal (klein: ~100 Acts × 6 Personen) ----------
@@ -163,6 +166,77 @@ export default {
     }
   },
 };
+
+// ---------- Tickets und Dokumente ----------
+// Liste in D1 (docs), Dateien im KV-Speicher DOCS. Sichtbar nur für die Person selbst und ihr Paar.
+const DOC_MAX_FILE = 8 * 1024 * 1024;  // Original (PDF/Foto) höchstens 8 MB
+const DOC_MAX_PAGE = 3 * 1024 * 1024;  // je Seitenbild höchstens 3 MB
+const DOC_MAX_PAGES = 6;
+const DOC_MAX_COUNT = 60;
+const DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+
+async function docsApi({ request, env, db, all, run, me, path, method, reply, cors }) {
+  if (!env.DOCS) return reply(503, { error: 'Die Dokumentenablage ist noch nicht eingerichtet.' });
+  const coupleOf = async (id) => (await db.prepare('SELECT couple_id AS c FROM persons WHERE id = ?').bind(id).first())?.c || null;
+  const myCouple = await coupleOf(me.id);
+  const mayUse = async (owner) => owner && (owner === me.id || (myCouple && (await coupleOf(owner)) === myCouple));
+
+  // Liste: eigene + vom Paar
+  if (path === '/api/docs' && method === 'GET') {
+    return reply(200, {
+      docs: await all(`SELECT d.id, d.owner, d.title, d.mime, d.pages, d.size, d.uploaded_by AS by, d.updated
+                       FROM docs d JOIN persons p ON p.id = d.owner WHERE p.couple_id = ? ORDER BY d.owner, d.title COLLATE NOCASE`, myCouple),
+    });
+  }
+
+  const m = /^\/api\/docs\/([\w-]{8,40})(?:\/(file|p([0-5])))?$/.exec(path);
+  if (!m) return reply(404, { error: 'Unbekannte Adresse.' });
+  const [, id, part, pageNr] = m;
+  const doc = await db.prepare('SELECT * FROM docs WHERE id = ?').bind(id).first();
+
+  // Eintrag anlegen/ändern: { owner, title, mime, pages }
+  if (!part && method === 'PUT') {
+    const b = await request.json().catch(() => ({}));
+    const owner = String(b.owner || '');
+    if (!(await mayUse(owner))) return reply(403, { error: 'Dokumente gehen nur für dich oder dein Paar.' });
+    if (doc && !(await mayUse(doc.owner))) return reply(403, { error: 'Nicht erlaubt.' });
+    const title = clip(b.title, 80).trim();
+    const mime = String(b.mime || '');
+    const pages = Math.max(0, Math.min(DOC_MAX_PAGES, Number(b.pages) || 0));
+    if (!title) return reply(400, { error: 'Bitte einen Namen eingeben.' });
+    if (!DOC_TYPES.includes(mime)) return reply(400, { error: 'Nur PDF oder Foto (JPG/PNG).' });
+    if (!doc && (await db.prepare('SELECT COUNT(*) AS n FROM docs').first()).n >= DOC_MAX_COUNT) return reply(400, { error: 'Die Ablage ist voll.' });
+    await run(`INSERT INTO docs (id, owner, title, mime, pages, size, uploaded_by, updated) VALUES (?, ?, ?, ?, ?, 0, ?, ?)
+               ON CONFLICT(id) DO UPDATE SET owner = excluded.owner, title = excluded.title, mime = excluded.mime, pages = excluded.pages, uploaded_by = excluded.uploaded_by, updated = excluded.updated`,
+    id, owner, title, mime, pages, me.id, Date.now());
+    return reply(200, { ok: true });
+  }
+
+  if (!doc || !(await mayUse(doc.owner))) return reply(404, { error: 'Dieses Dokument gibt es nicht (mehr).' });
+  const key = `doc:${id}:${part === 'file' ? 'file' : `p${pageNr}`}`;
+
+  if (part && method === 'PUT') {
+    const data = await request.arrayBuffer();
+    const max = part === 'file' ? DOC_MAX_FILE : DOC_MAX_PAGE;
+    if (!data.byteLength || data.byteLength > max) return reply(400, { error: `Die Datei ist zu groß (höchstens ${Math.round(max / 1048576)} MB).` });
+    if (part !== 'file' && Number(pageNr) >= Math.max(1, doc.pages)) return reply(400, { error: 'Diese Seite gibt es nicht.' });
+    await env.DOCS.put(key, data, { metadata: { type: part === 'file' ? doc.mime : 'image/jpeg' } });
+    if (part === 'file') await run('UPDATE docs SET size = ?, updated = ? WHERE id = ?', data.byteLength, Date.now(), id);
+    return reply(200, { ok: true });
+  }
+  if (part && method === 'GET') {
+    const { value, metadata } = await env.DOCS.getWithMetadata(key, { type: 'arrayBuffer' });
+    if (!value) return reply(404, { error: 'Datei fehlt – bitte neu hochladen.' });
+    return new Response(value, { headers: { 'Content-Type': metadata?.type || 'application/octet-stream', 'Cache-Control': 'no-store', ...cors } });
+  }
+  if (!part && method === 'DELETE') {
+    await env.DOCS.delete(`doc:${id}:file`);
+    for (let i = 0; i < DOC_MAX_PAGES; i++) await env.DOCS.delete(`doc:${id}:p${i}`);
+    await run('DELETE FROM docs WHERE id = ?', id);
+    return reply(200, { ok: true });
+  }
+  return reply(405, { error: 'Nicht erlaubt.' });
+}
 
 // ---------- Helfer ----------
 const normCode = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');

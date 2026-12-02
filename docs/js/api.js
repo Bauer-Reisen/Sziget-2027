@@ -1,6 +1,6 @@
 // Verbindung zum Worker. Der Ausweis (Token) liegt nur auf diesem Handy.
-import { API } from './config.js?v=0.6.1';
-import { store } from './store.js?v=0.6.1';
+import { API } from './config.js?v=0.7.0';
+import { store } from './store.js?v=0.7.0';
 
 export const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
 
@@ -33,6 +33,26 @@ export async function call(path, { method = 'GET', body, auth = true, as } = {})
     throw new ApiError(res.status, data.error || `Fehler ${res.status}`);
   }
   return data;
+}
+
+// Dateien hoch- oder herunterladen (Tickets & Dokumente). Gibt beim Laden einen Blob zurück.
+export async function callRaw(path, { method = 'GET', data, type } = {}) {
+  const headers = {};
+  const token = store.get('token');
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (store.get('person')) headers['X-Person'] = store.get('person');
+  if (type) headers['Content-Type'] = type;
+  let res;
+  try {
+    res = await fetch(API + path, { method, headers, body: data });
+  } catch {
+    throw new ApiError(0, 'Gerade kein Netz.');
+  }
+  if (!res.ok) {
+    const j = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, j.error || `Fehler ${res.status}`);
+  }
+  return method === 'GET' ? res.blob() : res.json().catch(() => ({}));
 }
 
 export async function login(code) {

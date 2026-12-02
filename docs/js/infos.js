@@ -1,7 +1,7 @@
 // Reiter „Infos": alles Wichtige zum Nachlesen – auch ohne Netz.
 // Notfall, gemeinsame Kasse (Tricount-Link liegt nur beim Worker), Regeln, Anreise- und Camping-Analyse.
-import { esc, dialog, toast } from './ui.js?v=0.6.1';
-import { settings, setSetting, onChange } from './sync.js?v=0.6.1';
+import { esc, dialog, toast } from './ui.js?v=0.7.0';
+import { settings, setSetting, onChange } from './sync.js?v=0.7.0';
 
 const TRICOUNT = /^https:\/\/([\w-]+\.)*tricount\.com\/\S*$/i;
 
@@ -62,6 +62,8 @@ export function renderInfos(view) {
         <ul>
           <li><strong>5-Tage-Pass</strong> gilt Di 10.08. ab 08:00 bis So 15.08. 12:00. Zelten im normalen Bereich (Free Roam) ist dabei. Preis zurzeit 299 € (danach 349 €).</li>
           <li><strong>Armband</strong> ist das Ticket – nicht abnehmen.</li>
+          <li><strong>Online-Check-in ab 12. Mai 2027</strong> (Pflicht, sonst kein Armband). Dafür und für den ersten Einlass: Ausweis.</li>
+          <li>Eure Tickets liegen in der App unter <a href="#/docs">Tickets & Dokumente</a>.</li>
           <li><strong>Bezahlt wird ohne Bargeld:</strong> Karte, Handy oder Armband.</li>
           <li><strong>Eigenes Zelt:</strong> vorher kostenlos registrieren (Pflicht).</li>
           <li><strong>Erlaubt</strong> (Regeln 2026): Essen, eine Plastikflasche bis 2,5 l.</li>
@@ -95,7 +97,7 @@ export function renderInfos(view) {
           <tr><td>Free Roam</td><td>im Pass</td><td>mit allen geteilt</td></tr>
           <tr class="best"><td><strong>Chill Camping, eigenes Zelt</strong></td><td>99 € (später 119 €)</td><td>eigene, nur für Gäste</td></tr>
           <tr><td>Chill Camping, Zelt steht schon</td><td>ab 129 €</td><td>eigene</td></tr>
-          <tr><td>Sziget Ville Premium</td><td>~313–404 €</td><td>eigene, beste</td></tr>
+          <tr><td>Sziget Ville Premium</td><td>Pass 119 € + Hütte oder Zelt (wird dort gestellt, extra)</td><td>eigene, beste</td></tr>
         </table>
         <p><strong>Empfehlung:</strong> Chill Camping mit eigenem Zelt – der günstigste Bereich mit eigenen Toiletten, ruhiger, und alle Camper können zusammen stehen. Der günstige Preis gilt nur, solange die erste Preisstufe läuft.</p>
         <p class="src">Quelle: szigetfestival.com/tickets, Stand 23.11.2026. Preise steigen mit der Zeit.</p>

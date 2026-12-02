@@ -54,3 +54,16 @@ CREATE TABLE IF NOT EXISTS meets (
   updated_by TEXT,
   updated    INTEGER NOT NULL DEFAULT 0
 );
+
+-- Tickets und Dokumente: Liste hier, die Dateien im KV-Speicher DOCS (Schlüssel doc:<id>:file und doc:<id>:p<n>).
+-- Sichtbar nur für die Person selbst und ihr Paar.
+CREATE TABLE IF NOT EXISTS docs (
+  id          TEXT PRIMARY KEY,
+  owner       TEXT NOT NULL REFERENCES persons(id),
+  title       TEXT NOT NULL,
+  mime        TEXT NOT NULL,
+  pages       INTEGER NOT NULL DEFAULT 0,
+  size        INTEGER NOT NULL DEFAULT 0,
+  uploaded_by TEXT,
+  updated     INTEGER NOT NULL DEFAULT 0
+);

@@ -1,6 +1,6 @@
 {
   "name": "sziget-app",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "description": "Unsere Sziget-App 2027 für sechs Leute",
   "type": "module",
@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
+    "pdfjs-dist": "^4.4.168",
     "qrcode": "^1.5.4",
     "wrangler": "^4.162.0"
   }

@@ -276,3 +276,16 @@ body.has-tabs .toast { bottom: calc(env(safe-area-inset-bottom) + 84px); }
 
 /* App weitergeben */
 .share .qr { display: block; width: min(220px, 70vw); height: auto; margin: 12px auto; border-radius: 12px; background: #fff; padding: 6px; }
+
+/* Tickets & Dokumente */
+.back { color: var(--muted); text-decoration: none; font-size: .95rem; }
+.dc-head { margin: 18px 0 8px; color: var(--sun); font-size: 1rem; }
+.dc-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 0 0 8px; color: var(--ink); cursor: pointer; font: inherit; }
+.dc-icon { font-size: 1.6rem; }
+.dc-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.dc-text strong { font: 700 1.05rem var(--f-title); overflow-wrap: anywhere; }
+.dc-text span { font-size: .82rem; color: var(--muted); }
+.docs .add-btn, .docs [data-act=add] { margin-top: 14px; }
+.dc-pages { display: flex; flex-direction: column; gap: 8px; }
+.dc-page { width: 100%; height: auto; border-radius: 8px; background: #fff; }
+.dlg input[type=file] { width: 100%; margin-bottom: 12px; color: var(--ink-soft); }

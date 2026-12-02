@@ -25,6 +25,10 @@ export const STEPS = [
     text: 'Die App speichert sich selbst auf dem Handy. Auf der Startseite steht <strong>„Offline bereit ✓"</strong>, wenn alles da ist. Was du ohne Netz einträgst, wartet und geht raus, sobald wieder Netz da ist.',
   },
   {
+    id: 'docs', stand: '0.7.0', icon: '🎫', title: 'Tickets immer dabei',
+    text: 'Auf der Startseite unter <strong>Tickets & Dokumente</strong> legst du deine Tickets ab (PDF oder Foto). Sehen kannst nur du und dein Paar. Sie liegen auf dem Handy – am Einlass geht das auch <strong>ohne Netz</strong>.',
+  },
+  {
     id: 'teilen', stand: '0.6.0', icon: '📲', title: 'App weitergeben',
     text: 'Unter <strong>Mehr → App weitergeben</strong> gibt es einen <strong>QR-Code</strong> zum Abscannen und einen Knopf zum Teilen per WhatsApp & Co. Den gemeinsamen Code sagst du persönlich – er steht absichtlich nicht im Link.',
   },
@@ -36,6 +40,14 @@ export const STEPS = [
 
 // Neueste zuerst. Nur sichtbare Neuerungen, keine Reparaturen.
 export const NEWS = [
+  {
+    v: '0.7.0', karte: 'docs', title: 'Tickets in der App',
+    items: [
+      'Neu auf der Startseite: <strong>Tickets & Dokumente</strong>. Lade deine Tickets als PDF oder Foto hoch.',
+      'Nur du und dein Paar sehen sie. Sie werden aufs Handy gespeichert – am Einlass auch <strong>ohne Netz</strong>, mit gut scannbarem QR-Code.',
+      'Unter Infos steht jetzt: <strong>Online-Check-in ab 12. Mai 2027</strong> nicht vergessen.',
+    ],
+  },
   {
     v: '0.6.1', karte: 'klein', title: 'Echtes Sziget-Symbol',
     items: [

@@ -1,10 +1,10 @@
 // Startseite: Countdown, Offline-Zustand, Home-Bildschirm-Hinweis, was als Nächstes kommt.
-import { esc } from './ui.js?v=0.6.1';
-import { me, festivalStatus, fmtDate } from './ctx.js?v=0.6.1';
-import { FESTIVAL } from './config.js?v=0.6.1';
-import { installBanner, wireInstall } from './install.js?v=0.6.1';
-import { offlineState, online } from './offline.js?v=0.6.1';
-import { lineup, onChange } from './sync.js?v=0.6.1';
+import { esc } from './ui.js?v=0.7.0';
+import { me, festivalStatus, fmtDate } from './ctx.js?v=0.7.0';
+import { FESTIVAL } from './config.js?v=0.7.0';
+import { installBanner, wireInstall } from './install.js?v=0.7.0';
+import { offlineState, online } from './offline.js?v=0.7.0';
+import { lineup, onChange } from './sync.js?v=0.7.0';
 
 function countdown() {
   const s = festivalStatus();
@@ -66,6 +66,10 @@ export async function renderStart(view) {
       ${countdown()}
       <div id="offline"></div>
       ${installBanner()}
+      <a class="card card-link" href="#/docs">
+        <h3>🎫 Tickets & Dokumente →</h3>
+        <p>Eure Tickets immer dabei – auch ohne Netz am Einlass.</p>
+      </a>
       ${lineupCard()}
       <a class="card card-link" href="#/heute">
         <h3>Unser Tag →</h3>
