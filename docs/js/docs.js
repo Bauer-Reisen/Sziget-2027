@@ -1,10 +1,10 @@
 // Tickets & Dokumente: PDFs oder Fotos hochladen, jede Person sieht ihre eigenen und die ihres Paars.
 // Damit es am Einlass ohne Netz klappt: Seiten werden beim Hochladen zu Bildern (gut scannbar)
 // und liegen danach im Handy-Speicher (Cache „docs-insel").
-import { esc, dialog, toast } from './ui.js?v=0.8.0';
-import { ctx, me } from './ctx.js?v=0.8.0';
-import { store } from './store.js?v=0.8.0';
-import { callRaw, call, newId, ApiError } from './api.js?v=0.8.0';
+import { esc, dialog, toast } from './ui.js?v=0.8.1';
+import { ctx, me } from './ctx.js?v=0.8.1';
+import { store } from './store.js?v=0.8.1';
+import { callRaw, call, newId, ApiError } from './api.js?v=0.8.1';
 
 const CACHE = 'docs-insel';
 const MAX_PAGES = 6;
@@ -66,7 +66,7 @@ export function renderDocs(view) {
     <section class="page docs">
       <p><a href="#/" class="back">← Start</a></p>
       <h1 class="title title-sm">Tickets & Dokumente</h1>
-      <p class="hint">Nur für dich und ${esc(myPair()[1]?.name || 'dein Paar')} sichtbar. Liegt auf dem Handy – geht am Einlass auch ohne Netz.</p>
+      <p class="hint">Nur für dich und ${esc(myPair()[1]?.name || 'deinem Partner')} sichtbar. Liegt auf dem Handy – geht am Einlass auch ohne Netz.</p>
       <div id="dc-list"></div>
       <button type="button" class="btn btn-wide" data-act="add">+ Ticket oder Dokument hinzufügen</button>
     </section>`;
@@ -139,7 +139,7 @@ async function openDoc(id, view) {
   if (res?.value === 'del') {
     const ok = await dialog({
       title: `${d.title} löschen?`,
-      body: '<p>Das Dokument verschwindet aus der App – auch bei deinem Paar. Dein Original (z. B. in der Mail) bleibt natürlich.</p>',
+      body: '<p>Das Dokument verschwindet aus der App – auch bei deinem Partner bzw. deiner Partnerin. Dein Original (z. B. in der Mail) bleibt natürlich.</p>',
       buttons: [{ label: 'Abbrechen', value: 'no' }, { label: 'Löschen', value: 'yes', primary: true }],
     });
     if (ok?.value !== 'yes') return;

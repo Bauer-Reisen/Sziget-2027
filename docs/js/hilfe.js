@@ -26,7 +26,7 @@ export const STEPS = [
   },
   {
     id: 'docs', stand: '0.7.0', icon: '🎫', title: 'Tickets immer dabei',
-    text: 'Auf der Startseite unter <strong>Tickets & Dokumente</strong> legst du deine Tickets ab (PDF oder Foto). Sehen kannst nur du und dein Paar. Sie liegen auf dem Handy – am Einlass geht das auch <strong>ohne Netz</strong>.',
+    text: 'Auf der Startseite unter <strong>Tickets & Dokumente</strong> legst du deine Tickets ab (PDF oder Foto). Sehen können nur du und dein Partner bzw. deine Partnerin. Sie liegen auf dem Handy – am Einlass geht das auch <strong>ohne Netz</strong>.',
   },
   {
     id: 'teilen', stand: '0.6.0', icon: '📲', title: 'App weitergeben',
@@ -51,7 +51,7 @@ export const NEWS = [
     v: '0.7.0', karte: 'docs', title: 'Tickets in der App',
     items: [
       'Neu auf der Startseite: <strong>Tickets & Dokumente</strong>. Lade deine Tickets als PDF oder Foto hoch.',
-      'Nur du und dein Paar sehen sie. Sie werden aufs Handy gespeichert – am Einlass auch <strong>ohne Netz</strong>, mit gut scannbarem QR-Code.',
+      'Nur du und dein Partner bzw. deine Partnerin sehen sie. Sie werden aufs Handy gespeichert – am Einlass auch <strong>ohne Netz</strong>, mit gut scannbarem QR-Code.',
       'Unter Infos steht jetzt: <strong>Online-Check-in ab 12. Mai 2027</strong> nicht vergessen.',
     ],
   },
